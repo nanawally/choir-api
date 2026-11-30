@@ -63,6 +63,7 @@ fun Application.module() {
             songFormationRoutes()
             voiceGroupRoutes()
             permissionRoutes()
+            termPlanRoutes()
         }
     }
 }
