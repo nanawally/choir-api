@@ -7,6 +7,7 @@ import io.ktor.server.request.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 import service.TermPlanService
 import java.util.*
 
@@ -15,15 +16,6 @@ data class CreatePlanRequest(val name: String)
 
 @Serializable
 data class RenamePlanRequest(val name: String)
-
-@Serializable
-data class UpdateSessionRequest(
-    val date: String? = null,
-    val eventType: String? = null,
-    val timeFrom: String? = null,
-    val timeTo: String? = null,
-    val venue: String? = null,
-)
 
 @Serializable
 data class UpdateFocusItemRequest(val songId: String? = null, val comment: String? = null)
@@ -108,8 +100,8 @@ fun Route.termPlanRoutes() {
         put("/{id}") {
             if (!requirePermission("term_plan", "edit")) return@put
             val id = UUID.fromString(call.parameters["id"])
-            val req = call.receive<UpdateSessionRequest>()
-            respondOkOrNotFound(TermPlanService.updateSession(id, req.date, req.eventType, req.timeFrom, req.timeTo, req.venue))
+            val json = call.receive<JsonObject>()
+            respondOkOrNotFound(TermPlanService.patchSession(id, json))
         }
 
         delete("/{id}") {

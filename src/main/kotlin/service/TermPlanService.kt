@@ -1,5 +1,8 @@
 package service
 
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.jsonPrimitive
 import model.RehearsalPlans
 import model.RehearsalSessions
 import model.SessionFocusItems
@@ -102,13 +105,13 @@ object TermPlanService {
         SessionDTO(id, planId, nextOrder, null, null, null, null, null)
     }
 
-    fun updateSession(sessionId: UUID, date: String?, eventType: String?, timeFrom: String?, timeTo: String?, venue: String?): Boolean = transaction {
+    fun patchSession(sessionId: UUID, fields: JsonObject): Boolean = transaction {
         RehearsalSessions.update({ RehearsalSessions.id eq sessionId }) {
-            it[RehearsalSessions.date] = date
-            it[RehearsalSessions.eventType] = eventType
-            it[RehearsalSessions.timeFrom] = timeFrom
-            it[RehearsalSessions.timeTo] = timeTo
-            it[RehearsalSessions.venue] = venue
+            if ("date" in fields) it[RehearsalSessions.date] = fields["date"]?.jsonPrimitive?.contentOrNull
+            if ("eventType" in fields) it[RehearsalSessions.eventType] = fields["eventType"]?.jsonPrimitive?.contentOrNull
+            if ("timeFrom" in fields) it[RehearsalSessions.timeFrom] = fields["timeFrom"]?.jsonPrimitive?.contentOrNull
+            if ("timeTo" in fields) it[RehearsalSessions.timeTo] = fields["timeTo"]?.jsonPrimitive?.contentOrNull
+            if ("venue" in fields) it[RehearsalSessions.venue] = fields["venue"]?.jsonPrimitive?.contentOrNull
         } > 0
     }
 
