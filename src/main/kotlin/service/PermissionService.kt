@@ -10,7 +10,7 @@ import org.jetbrains.exposed.sql.transactions.transaction
 import java.util.*
 
 val ALL_FEATURES = listOf(
-    "chorists", "chorists_notes",
+    "chorists", "chorists_notes", "chorists_archived",
     "voice_groups",
     "songs",
     "songbooks", "songbooks_hidden",

@@ -38,8 +38,9 @@ fun Route.choristRoutes() {
             val userId = extractUserId()
             val choirId = extractChoirId()
             val canViewNotes = PermissionService.check(userId, "chorists_notes", "view")
+            val canViewArchived = PermissionService.check(userId, "chorists_archived", "view")
             val canViewAccountStatus = PermissionService.check(userId, "permissions", "view")
-            val includeArchived = call.request.queryParameters["includeArchived"] == "true"
+            val includeArchived = canViewArchived && call.request.queryParameters["includeArchived"] == "true"
             val chorists = ChoristService.list(choirId, includeArchived)
             val usersByChoristId: Map<String, service.UserDTO> = if (canViewAccountStatus) {
                 UserService.list(choirId)
@@ -80,14 +81,14 @@ fun Route.choristRoutes() {
         }
 
         put("/{id}/archive") {
-            if (!requirePermission("chorists", "edit")) return@put
+            if (!requirePermission("chorists_archived", "edit")) return@put
             val id = UUID.fromString(call.parameters["id"])
             val choirId = extractChoirId()
             respondOkOrNotFound(ChoristService.archive(id, choirId))
         }
 
         put("/{id}/unarchive") {
-            if (!requirePermission("chorists", "edit")) return@put
+            if (!requirePermission("chorists_archived", "edit")) return@put
             val id = UUID.fromString(call.parameters["id"])
             val choirId = extractChoirId()
             respondOkOrNotFound(ChoristService.unarchive(id, choirId))
