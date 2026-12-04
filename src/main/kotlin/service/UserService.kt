@@ -130,6 +130,13 @@ object UserService {
         Users.selectAll().where { Users.id eq userId }.singleOrNull()?.let { toDTO(it) }
     }
 
+    fun touchActivity(userId: UUID) = transaction {
+        Users.update({ Users.id eq userId }) {
+            it[Users.lastActiveAt] = Instant.now().toString()
+            it[Users.inactivityWarnedAt] = null
+        }
+    }
+
     fun setEmail(userId: UUID, email: String?): Boolean = transaction {
         Users.update({ Users.id eq userId }) {
             it[Users.email] = email

@@ -27,6 +27,7 @@ fun Route.meRoutes() {
             val userId = extractUserId()
             val user = UserService.getById(userId)
                 ?: return@get call.respond(HttpStatusCode.NotFound)
+            UserService.touchActivity(userId)
             call.respond(MeResponse(user.username, user.role, user.email))
         }
 

@@ -43,4 +43,27 @@ class EmailService(private val apiKey: String, private val fromAddress: String, 
             )
         }
     }
+
+    suspend fun sendInactivityWarning(toEmail: String, deleteDate: String) {
+        client.post("https://api.resend.com/emails") {
+            header("Authorization", "Bearer $apiKey")
+            contentType(ContentType.Application.Json)
+            setBody(
+                ResendEmailRequest(
+                    from = fromAddress,
+                    to = listOf(toEmail),
+                    subject = "Your account will be deleted / Ditt konto kommer att raderas",
+                    html = """
+                        <h2>Inactivity Notice / Inaktivitetsmeddelande</h2>
+                        <p>Your Melisma account has been inactive for 12 months.</p>
+                        <p>Ditt Melisma-konto har varit inaktivt i 12 månader.</p>
+                        <p>If you wish to keep your account, please <a href="${baseUrl}login">log in</a> before $deleteDate.</p>
+                        <p>Om du vill behålla ditt konto, <a href="${baseUrl}login">logga in</a> före $deleteDate.</p>
+                        <p>If you do not log in, your account will be automatically deleted on $deleteDate.</p>
+                        <p>Om du inte loggar in kommer ditt konto att raderas automatiskt den $deleteDate.</p>
+                    """.trimIndent()
+                )
+            )
+        }
+    }
 }
