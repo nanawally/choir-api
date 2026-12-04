@@ -35,6 +35,11 @@ dependencies {
     implementation("io.ktor:ktor-server-auth:3.4.2")
     implementation("io.ktor:ktor-server-auth-jwt:3.4.2")
 
+    // Ktor HTTP client (for Resend email API)
+    implementation("io.ktor:ktor-client-core:3.4.2")
+    implementation("io.ktor:ktor-client-cio:3.4.2")
+    implementation("io.ktor:ktor-client-content-negotiation:3.4.2")
+
     // Password hashing
     implementation("org.mindrot:jbcrypt:0.4")
     implementation("io.ktor:ktor-server-config-yaml:3.4.2")

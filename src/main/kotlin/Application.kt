@@ -9,6 +9,7 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import org.slf4j.LoggerFactory
 import routes.*
+import service.EmailService
 import service.StorageService
 
 fun Application.module() {
@@ -43,11 +44,23 @@ fun Application.module() {
         null
     }
 
+    val emailService = try {
+        val config = environment.config
+        EmailService(
+            apiKey = config.property("resend.apiKey").getString(),
+            fromAddress = config.property("resend.fromAddress").getString(),
+            baseUrl = config.property("app.baseUrl").getString(),
+        )
+    } catch (e: Exception) {
+        LoggerFactory.getLogger("Application").info("Email not configured, password reset emails disabled: {}", e.message)
+        null
+    }
+
     routing {
         get("/health") {
             call.respondText("OK")
         }
-        authRoutes()
+        authRoutes(emailService)
         setupRoutes()
 
         authenticate("auth-jwt") {

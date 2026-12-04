@@ -130,6 +130,12 @@ object UserService {
         Users.selectAll().where { Users.id eq userId }.singleOrNull()?.let { toDTO(it) }
     }
 
+    fun setEmail(userId: UUID, email: String?): Boolean = transaction {
+        Users.update({ Users.id eq userId }) {
+            it[Users.email] = email
+        } > 0
+    }
+
     fun changePassword(userId: UUID, oldPassword: String, newPassword: String): Boolean = transaction {
         val user = Users.selectAll().where { Users.id eq userId }.singleOrNull() ?: return@transaction false
         val hash = user[Users.passwordHash] ?: return@transaction false

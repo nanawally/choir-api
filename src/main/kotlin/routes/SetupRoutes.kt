@@ -6,6 +6,7 @@ import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import kotlinx.serialization.Serializable
 import service.UserService
+import service.Validation
 
 @Serializable
 data class ClaimAccountRequest(val password: String)
@@ -31,6 +32,10 @@ fun Route.setupRoutes() {
                 return@post
             }
             val req = call.receive<ClaimAccountRequest>()
+            Validation.validatePassword(req.password)?.let { error ->
+                call.respond(HttpStatusCode.BadRequest, mapOf("error" to error))
+                return@post
+            }
             if (UserService.claimAccount(token, req.password)) {
                 call.respond(HttpStatusCode.OK)
             } else {
