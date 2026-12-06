@@ -69,6 +69,16 @@ object PermissionService {
         }.count() > 0
     }
 
+    fun getGroupNames(userId: UUID): List<String> = transaction {
+        val groupIds = UserGroups.selectAll()
+            .where { UserGroups.userId eq userId }
+            .map { it[UserGroups.groupId] }
+        if (groupIds.isEmpty()) return@transaction emptyList()
+        PermissionGroups.selectAll()
+            .where { PermissionGroups.id inList groupIds }
+            .map { it[PermissionGroups.name] }
+    }
+
     /** Returns the effective permission map for a user (used by GET /me/permissions). */
     fun getEffective(userId: UUID): Map<String, PermissionDTO> = transaction {
         val user = Users.selectAll().where { Users.id eq userId }.singleOrNull()

@@ -28,7 +28,7 @@ data class PermissionResponse(val feature: String, val canView: Boolean, val can
 data class PermissionGroupResponse(val id: String, val name: String, val isAdmin: Boolean, val permissions: List<PermissionResponse>, val memberIds: List<String>)
 
 @Serializable
-data class MyPermissionsResponse(val isSuperUser: Boolean, val permissions: Map<String, PermissionResponse>)
+data class MyPermissionsResponse(val isSuperUser: Boolean, val permissions: Map<String, PermissionResponse>, val groups: List<String> = emptyList())
 
 private fun PermissionGroupDTO.toResponse() = PermissionGroupResponse(
     id          = id.toString(),
@@ -44,9 +44,11 @@ fun Route.permissionRoutes() {
             val userId = extractUserId()
             val effective = PermissionService.getEffective(userId)
             val isSuperUser = service.UserService.isSuperUser(userId)
+            val groups = PermissionService.getGroupNames(userId)
             call.respond(MyPermissionsResponse(
                 isSuperUser = isSuperUser,
-                permissions = effective.mapValues { (_, p) -> PermissionResponse(p.feature, p.canView, p.canEdit, p.canDelete) }
+                permissions = effective.mapValues { (_, p) -> PermissionResponse(p.feature, p.canView, p.canEdit, p.canDelete) },
+                groups = groups,
             ))
         }
     }
